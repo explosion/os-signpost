@@ -33,3 +33,24 @@ def test_interval(signposter):
 
     end_interval = signposter.begin_interval("end test_interval")
     end_interval()
+
+
+@pytest.mark.parametrize("begin_public", [False, True])
+@pytest.mark.parametrize("end_public", [False, True])
+@pytest.mark.parametrize("end_message", [None, "finished café"])
+def test_interval_message_privacy(signposter, begin_public, end_public, end_message):
+    end_interval = signposter.begin_interval("starting café", public=begin_public)
+    end_interval(end_message, public=end_public)
+
+
+def test_public_begin_private_end_default(signposter):
+    end_interval = signposter.begin_interval("begin", public=True)
+    end_interval()
+
+
+@pytest.mark.parametrize("public", [False, True])
+def test_context_manager_message_privacy(signposter, public):
+    with signposter.use_interval("begin", "end", public=public):
+        pass
+    with signposter.use_interval("same message", public=public):
+        pass
