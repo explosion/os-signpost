@@ -1,7 +1,8 @@
 # cython: infer_types=True
 # cython: cdivision=True
 
-from typing import Callable, Optional, Union
+from typing import Optional, Union
+from ._types import EndInterval
 import contextlib
 from enum import Enum
 
@@ -26,23 +27,23 @@ cdef class Signposter:
         cdef os_signpost_id_t sid = os_signpost_id_generate(self.os_log)
         signpost_event_emit(self.os_log, sid, msg.encode("UTF-8"))
 
-    def begin_interval(self, msg) -> Callable[[Optional[str]], None]:
+    def begin_interval(self, msg, public: bool = False) -> EndInterval:
         cdef os_signpost_id_t sid = os_signpost_id_generate(self.os_log)
-        signpost_interval_begin(self.os_log, sid, msg.encode("UTF-8"))
+        signpost_interval_begin(self.os_log, sid, msg.encode("UTF-8"), public)
 
-        def end_interval(end_msg=None):
+        def end_interval(end_msg=None, public: bool = False):
             if end_msg is None:
                 end_msg = msg
 
-            signpost_interval_end(self.os_log, sid, end_msg.encode("UTF-8"))
+            signpost_interval_end(self.os_log, sid, end_msg.encode("UTF-8"), public)
 
         return end_interval
 
     @contextlib.contextmanager
-    def use_interval(self, begin_msg: str, end_msg: Optional[str]=None):
+    def use_interval(self, begin_msg: str, end_msg: Optional[str]=None, public: bool = False):
         if end_msg is None:
             end_msg = begin_msg
 
-        end_interval = self.begin_interval(begin_msg)
+        end_interval = self.begin_interval(begin_msg, public=public)
         yield
-        end_interval(end_msg)
+        end_interval(end_msg, public=public)

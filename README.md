@@ -59,9 +59,19 @@ end_interval("end my task")
 ```
 
 Both the `begin_interval` method and the callback take a message.
-Instruments.app includes these messages in the visualization and allows you to
-categorize intervals by their messages. When no message is specified for the
+Messages are private by default and may appear as `<private>` in Instruments.
+Pass `public=True` to make a message visible. When no message is specified for the
 interval end, the same message as the begin will be used.
+
+```python
+end_interval = signposter.begin_interval("begin my task", public=True)
+# The task for which you want to measure the duration.
+end_interval("end my task", public=True)
+```
+
+Each call defaults independently to `public=False`: the end callback does not
+inherit the beginning's privacy setting, even when it reuses the begin message.
+Only mark messages public when they contain no private data.
 
 You can also use the `Signposter.use_interval` context manager in place of the
 callback approach:
@@ -72,7 +82,14 @@ with signposter.use_interval("begin my task", "end my task"):
 ```
 
 `use_interval` takes the begin and end messages as its arguments. The end
-message is also optional for the context manager.
+message is also optional for the context manager. Its `public` argument defaults
+to `False` and applies to both messages:
+
+```python
+with signposter.use_interval("my task", public=True):
+    # The task for which you want to measure the duration.
+    pass
+```
 
 ### Emitting an event
 
